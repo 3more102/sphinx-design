@@ -54,7 +54,7 @@ def _media_option(
         values = [values[0], values[0], values[0], values[0]]
     if len(values) != 4:
         raise ValueError(validate_error_msg)
-    for value in values:
+    for index, value in enumerate(values):
         if allow_auto and value == "auto":
             continue
         try:
@@ -63,6 +63,8 @@ def _media_option(
             raise ValueError(validate_error_msg) from exc
         if not (min_num <= int_value <= max_num):
             raise ValueError(validate_error_msg)
+        # CSS utilities use canonical decimal spellings, not the input token.
+        values[index] = str(int_value)
     return [f"{prefix}{values[0]}"] + [
         f"{prefix}{size}-{value}"
         for size, value in zip(["xs", "sm", "md", "lg"], values, strict=False)

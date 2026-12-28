@@ -1,5 +1,11 @@
 # Change Log
 
+## Unreleased
+
+### Fix
+
+- 🐛 Grid column and gutter integers with alternate spellings (e.g. `02`) emit canonical CSS classes instead of undefined utility names.
+
 ## 0.8.0 - 2026-11-10
 
 New components (accordion, aside, steps, vertical tab sets, and explicit card header and footer directives),
