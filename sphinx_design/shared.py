@@ -48,7 +48,7 @@ SEMANTIC_COLORS = (
 
 
 def setup_custom_directives(
-    app: Sphinx, config: Config, directive_map: dict[str, SdDirective]
+    app: Sphinx, config: Config, directive_map: dict[str, type[SdDirective]]
 ) -> None:
     """Register the custom directives declared in ``sd_custom_directives``.
 
@@ -70,6 +70,19 @@ def setup_custom_directives(
         for key in data.get("options", {}):
             if key not in directive_cls.option_spec:
                 _warn(f"'{name}.options' unknown key {key!r}")
+        # Docutils and MyST validate required arguments before run() can
+        # supply the configured default. Relax the alias only, leaving the
+        # inherited directive and aliases without a default unchanged.
+        if (
+            data.get("argument")
+            and directive_cls.required_arguments == 1
+            and directive_cls.optional_arguments == 0
+        ):
+            directive_cls = type(
+                f"{directive_cls.__name__}WithDefaultArgument",
+                (directive_cls,),
+                {"required_arguments": 0, "optional_arguments": 1},
+            )
         app.add_directive(name, directive_cls, override=True)
 
 
